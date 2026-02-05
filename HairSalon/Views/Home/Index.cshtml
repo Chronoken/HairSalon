@@ -1,0 +1,73 @@
+﻿@{
+    ViewData["Title"] = "Strona glowna";
+}
+
+<div class="row mb-4">
+    <div class="col-md-8 offset-md-2">
+        <div class="text-center hero-section">
+            <h1>Hair Salon</h1>
+            <p class="mb-4">Profesjonalny salon fryzjerski. Umow sie na wizyte online.</p>
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                <a asp-controller="Service" asp-action="Index" class="btn btn-light btn-lg">Zobacz uslugi</a>
+                <a asp-controller="Reservation" asp-action="Index" class="btn btn-outline-light btn-lg ms-2">Moje rezerwacje</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-light btn-lg me-2">Zaloguj sie</a>
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light btn-lg">Zaloz konto</a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <h2 class="section-title">Nasze uslugi</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card service-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Strzyzenie meskie</h5>
+                <p class="card-text">Klasyczne i nowoczesne strzyzenie dla mezczyzn.</p>
+                <p class="text-muted"><small>od 40 PLN</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card service-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Strzyzenie damskie</h5>
+                <p class="card-text">Strzyzenie i modelowanie wlosow dla kobiet.</p>
+                <p class="text-muted"><small>od 60 PLN</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card service-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Farbowanie</h5>
+                <p class="card-text">Farbowanie wlosow w wybranym kolorze.</p>
+                <p class="text-muted"><small>od 80 PLN</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card service-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Pielegnacja</h5>
+                <p class="card-text">Zabiegi regenerujace i odzywiajace wlosy.</p>
+                <p class="text-muted"><small>od 50 PLN</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3 mb-5">
+    <div class="col-md-12">
+        <a asp-controller="Service" asp-action="Index" class="btn btn-primary">Pelna lista uslug i rezerwacja &raquo;</a>
+    </div>
+</div>

@@ -1,0 +1,112 @@
+@model HairSalon.Controllers.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Panel administratora";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Wszystkie rezerwacje</h5>
+                <p class="card-text display-4">@Model.TotalReservations</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">Oczekuj¹ce</h5>
+                <p class="card-text display-4">@Model.PendingReservations</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Zatwierdzone</h5>
+                <p class="card-text display-4">@Model.ApprovedReservations</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h5 class="card-title">Anulowane</h5>
+                <p class="card-text display-4">@Model.CancelledReservations</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Us³ugi</h5>
+                <p class="card-text display-6">@Model.TotalServices</p>
+                <a asp-controller="Service" asp-action="Index" class="btn btn-sm btn-primary">Zarz¹dzaj</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mt-5">Ostatnie rezerwacje</h3>
+<a asp-action="Reservations" class="btn btn-primary mb-3">Zobacz wszystkie rezerwacje</a>
+
+@if (Model.RecentReservations?.Any() ?? false)
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data rezerwacji</th>
+                    <th>U¿ytkownik</th>
+                    <th>Us³uga</th>
+                    <th>Status</th>
+                    <th>Data utworzenia</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.RecentReservations)
+                {
+                    <tr>
+                        <td>@item.ReservationDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@item.User?.Email</td>
+                        <td>@item.Service?.Name</td>
+                        <td>
+                            @{
+                                string statusBadgeClass = item.Status switch
+                                {
+                                    "Pending" => "bg-warning",
+                                    "Approved" => "bg-success",
+                                    "Rejected" => "bg-danger",
+                                    "Cancelled" => "bg-secondary",
+                                    _ => "bg-info"
+                                };
+                                string statusText = item.Status switch
+                                {
+                                    "Pending" => "Oczekuj¹ce",
+                                    "Approved" => "Zatwierdzone",
+                                    "Rejected" => "Odrzucone",
+                                    "Cancelled" => "Anulowane",
+                                    _ => item.Status
+                                };
+                            }
+                            <span class="badge @statusBadgeClass">@statusText</span>
+                        </td>
+                        <td>@item.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Brak rezerwacji do wyœwietlenia.
+    </div>
+}

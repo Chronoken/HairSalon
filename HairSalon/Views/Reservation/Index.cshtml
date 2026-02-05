@@ -1,0 +1,86 @@
+@model IEnumerable<HairSalon.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Moje rezerwacje";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-controller="Service" asp-action="Index" class="btn btn-primary">Zarezerwuj now¹ us³ugê</a>
+</p>
+
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data rezerwacji</th>
+                    <th>Us³uga</th>
+                    <th>Cena</th>
+                    <th>Status</th>
+                    <th>Data utworzenia</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @item.ReservationDate.ToString("dd.MM.yyyy HH:mm")
+                        </td>
+                        <td>
+                            @item.Service?.Name
+                        </td>
+                        <td>
+                            @item.Service?.Price.ToString("C")
+                        </td>
+                        <td>
+                            @{
+                                string statusBadgeClass = item.Status switch
+                                {
+                                    "Pending" => "bg-warning",
+                                    "Approved" => "bg-success",
+                                    "Rejected" => "bg-danger",
+                                    "Cancelled" => "bg-secondary",
+                                    _ => "bg-info"
+                                };
+                                string statusText = item.Status switch
+                                {
+                                    "Pending" => "Oczekuj¹ce",
+                                    "Approved" => "Zatwierdzone",
+                                    "Rejected" => "Odrzucone",
+                                    "Cancelled" => "Anulowane",
+                                    _ => item.Status
+                                };
+                            }
+                            <span class="badge @statusBadgeClass">@statusText</span>
+                        </td>
+                        <td>
+                            @item.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                        </td>
+                        <td>
+                            @if (item.Status == "Pending" || item.Status == "Approved")
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edytuj</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Anuluj</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Brak akcji</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Nie masz jeszcze ¿adnych rezerwacji. <a asp-controller="Service" asp-action="Index">Zarezerwuj teraz</a>
+    </div>
+}

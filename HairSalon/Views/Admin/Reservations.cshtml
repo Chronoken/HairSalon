@@ -1,0 +1,92 @@
+@model IEnumerable<HairSalon.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Zarz¹dzanie rezerwacjami";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="mb-3">
+    <a asp-action="Reservations" class="btn btn-outline-primary">Wszystkie</a>
+    <a asp-action="Reservations" asp-route-status="Pending" class="btn btn-outline-warning">Oczekuj¹ce</a>
+    <a asp-action="Reservations" asp-route-status="Approved" class="btn btn-outline-success">Zatwierdzone</a>
+    <a asp-action="Reservations" asp-route-status="Rejected" class="btn btn-outline-danger">Odrzucone</a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data rezerwacji</th>
+                    <th>U¿ytkownik</th>
+                    <th>Email</th>
+                    <th>Us³uga</th>
+                    <th>Cena</th>
+                    <th>Status</th>
+                    <th>Data utworzenia</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ReservationDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@item.User?.FirstName @item.User?.LastName</td>
+                        <td>@item.User?.Email</td>
+                        <td>@item.Service?.Name</td>
+                        <td>@item.Service?.Price.ToString("C")</td>
+                        <td>
+                            @{
+                                string statusBadgeClass = item.Status switch
+                                {
+                                    "Pending" => "bg-warning",
+                                    "Approved" => "bg-success",
+                                    "Rejected" => "bg-danger",
+                                    "Cancelled" => "bg-secondary",
+                                    _ => "bg-info"
+                                };
+                                string statusText = item.Status switch
+                                {
+                                    "Pending" => "Oczekuj¹ce",
+                                    "Approved" => "Zatwierdzone",
+                                    "Rejected" => "Odrzucone",
+                                    "Cancelled" => "Anulowane",
+                                    _ => item.Status
+                                };
+                            }
+                            <span class="badge @statusBadgeClass">@statusText</span>
+                        </td>
+                        <td>@item.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (item.Status == "Pending")
+                            {
+                                <form asp-action="ApproveReservation" method="post" style="display: inline;">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Zatwierdziæ rezerwacjê?')">ZatwierdŸ</button>
+                                </form>
+                                <form asp-action="RejectReservation" method="post" style="display: inline;">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="reason" value="Odrzucono przez administratora" />
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Odrzuciæ rezerwacjê?')">Odrzuæ</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Brak akcji</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Brak rezerwacji do wyœwietlenia.
+    </div>
+}

@@ -1,0 +1,43 @@
+@model HairSalon.Models.Reservation
+
+@{
+    ViewData["Title"] = "Anuluj rezerwacjê";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<h3>Czy na pewno chcesz anulowaæ tê rezerwacjê?</h3>
+<div>
+    <h4>@Model.Service?.Name</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Data rezerwacji</dt>
+        <dd class="col-sm-10">
+            @Model.ReservationDate.ToString("dd.MM.yyyy HH:mm")
+        </dd>
+        <dt class="col-sm-2">Us³uga</dt>
+        <dd class="col-sm-10">
+            @Model.Service?.Name
+        </dd>
+        <dt class="col-sm-2">Status</dt>
+        <dd class="col-sm-10">
+            @{
+                string statusText = Model.Status switch
+                {
+                    "Pending" => "Oczekuj¹ce",
+                    "Approved" => "Zatwierdzone",
+                    "Rejected" => "Odrzucone",
+                    "Cancelled" => "Anulowane",
+                    _ => Model.Status
+                };
+            }
+            @statusText
+        </dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Anuluj rezerwacjê</button>
+        <a asp-action="Index" class="btn btn-secondary">Wróæ</a>
+    </form>
+</div>
